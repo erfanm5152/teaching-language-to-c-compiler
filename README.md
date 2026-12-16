@@ -32,3 +32,19 @@ Use [the integer countdown example](examples/intarith.jl) instead of `examples/t
 ![Result of translating, compiling, and running intarith.jl](docs/toolchain-example.png)
 
 [Grammar](ProjectGrammar.g4) · [Compiler entry point](src/main.py) · [Examples](examples/)
+
+## Trace a loop and branch
+
+The [parity example](examples/core016.jl) starts at 17 and repeatedly subtracts two until the value is zero or negative. The state ends at `-1`, so the condition `y < 0` takes the odd-number branch and prints `0`.
+
+```powershell
+python src/main.py examples/core016.jl -o build/parity.c
+gcc build/parity.c -o build/parity.exe
+.\build\parity.exe
+```
+
+```text
+0
+```
+
+Inspect the emitted C to see how the source loop and conditional are lowered. The generated code stores values in a union-cell array. `LABEL_0` marks the beginning of the loop, an unconditional jump returns to it after subtraction, and a conditional jump exits to `LABEL_1`. Another conditional jump selects between the two print paths. Translation, GCC compilation, and execution were verified for this input.
